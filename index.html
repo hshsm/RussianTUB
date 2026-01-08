@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RussianTUB</title>
+    <style>
+        :root { --bg: #0f0f0f; --text: #fff; --red: #ff0000; --panel: #272727; }
+        body { font-family: 'Roboto', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; overflow: hidden; }
+
+        /* HEADER */
+        header { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 5px 15px; background: var(--bg); position: sticky; top: 0; z-index: 1000; }
+        .logo { display: flex; align-items: center; gap: 5px; cursor: pointer; font-weight: bold; font-size: 20px; }
+        .logo span { background: var(--red); padding: 2px 8px; border-radius: 6px; font-size: 14px; }
+        .head-icons { display: flex; gap: 20px; font-size: 22px; }
+
+        /* PAGES */
+        .page { height: calc(100vh - 110px); overflow-y: auto; display: none; }
+        .page.active { display: block; }
+
+        /* FEED (РЕКОМЕНДАЦИИ) */
+        .v-card { margin-bottom: 20px; border-bottom: 1px solid #222; }
+        .v-thumb { width: 100%; aspect-ratio: 16/9; background: #000; position: relative; }
+        .v-meta { display: flex; gap: 12px; padding: 12px; }
+        .v-ava { width: 36px; height: 36px; border-radius: 50%; background: var(--panel); overflow: hidden; }
+        .v-ava img { width: 100%; height: 100%; object-fit: cover; }
+        .v-info h3 { margin: 0; font-size: 15px; font-weight: 500; }
+        .v-info p { margin: 5px 0 0; font-size: 12px; color: #aaa; }
+        
+        .like-row { padding: 0 12px 15px; display: flex; gap: 10px; }
+        .btn-l { background: var(--panel); border: none; color: white; padding: 6px 12px; border-radius: 20px; font-size: 13px; }
+        .btn-l.active { background: #fff; color: #000; font-weight: bold; }
+
+        /* SHORTS */
+        #shorts-page { height: calc(100vh - 60px); scroll-snap-type: y mandatory; overflow-y: scroll; }
+        .short-v { height: 100%; scroll-snap-align: start; display: flex; align-items: center; justify-content: center; background: #000; font-size: 24px; border-bottom: 2px solid #222; }
+
+        /* PROFILE */
+        .profile { padding: 40px 20px; text-align: center; }
+        .p-ava { width: 90px; height: 90px; border-radius: 50%; background: #007bff; margin: 0 auto 20px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 40px; overflow: hidden; }
+        .p-ava img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* NAV */
+        nav { position: fixed; bottom: 0; width: 100%; height: 60px; background: var(--bg); border-top: 1px solid #333; display: flex; justify-content: space-around; align-items: center; z-index: 1000; }
+        .nav-item { text-align: center; font-size: 10px; color: #aaa; cursor: pointer; }
+        .nav-item.active { color: white; }
+        .nav-icon { font-size: 24px; margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="location.reload()"><span>Russian</span> TUB</div>
+        <div class="head-icons">
+            <span onclick="shareSite()">🔗</span> <span>🔔</span> <span>🔍</span>
+        </div>
+    </header>
+
+    <div id="home-page" class="page active">
+        <div id="main-feed">
+            <div class="v-card">
+                <div class="v-thumb"><iframe width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0"></iframe></div>
+                <div class="v-meta">
+                    <div class="v-ava"></div>
+                    <div class="v-info"><h3>Топ видео от Друга #1</h3><p>Дружбан • 500К просмотров</p></div>
+                </div>
+                <div class="like-row"><button class="btn-l" onclick="this.classList.toggle('active')">👍 Лайк</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="shorts-page" class="page">
+        <div class="short-v">🔥 Вертикальный Short 1</div>
+        <div class="short-v" style="background:#111">😎 Вертикальный Short 2</div>
+    </div>
+
+    <div id="profile-page" class="page">
+        <div class="profile">
+            <div class="p-ava" id="p-ava-box">
+                <span id="p-letter">Я</span>
+                <input type="file" id="ava-in" hidden accept="image/*" onchange="loadAva(event)">
+                <div style="position:absolute; bottom:0; right:0; background:#fff; color:#000; border-radius:50%; width:24px; height:24px; font-size:12px; display:flex; align-items:center; justify-content:center; cursor:pointer;" onclick="document.getElementById('ava-in').click()">✎</div>
+            </div>
+            <h2 id="p-name">Мой Канал</h2>
+            <button class="btn-l" style="background:#fff; color:#000;" onclick="editName()">Изменить имя</button>
+            <hr style="margin:30px 0; border:0; border-top:1px solid #333;">
+            <button class="btn-l" onclick="shareSite()">Поделиться ссылкой с друзьями</button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="nav-item active" id="n-home" onclick="go('home')"><div class="nav-icon">🏠</div>Главная</div>
+        <div class="nav-item" id="n-shorts" onclick="go('shorts')"><div class="nav-icon">⚡</div>Shorts</div>
+        <div class="nav-item" onclick="document.getElementById('v-in').click()">
+            <div style="font-size:35px; background:var(--panel); width:45px; border-radius:50%; line-height:40px;">+</div>
+            <input type="file" id="v-in" hidden accept="video/*" onchange="upload(event)">
+        </div>
+        <div class="nav-item" onclick="alert('Подписки скоро будут!')"><div class="nav-icon">📺</div>Подписки</div>
+        <div class="nav-item" id="n-profile" onclick="go('profile')"><div class="nav-icon">👤</div>Вы</div>
+    </nav>
+
+    <script>
+        // Навигация
+        function go(p) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.getElementById(p + '-page').classList.add('active');
+            document.getElementById('n-' + p).classList.add('active');
+            document.body.style.overflow = (p === 'shorts') ? 'hidden' : 'auto';
+        }
+
+        // Загрузка видео (сразу в рекомендации)
+        function upload(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const url = URL.createObjectURL(file);
+                const feed = document.getElementById('main-feed');
+                const name = document.getElementById('p-name').innerText;
+                const ava = document.getElementById('p-ava-box').innerHTML;
+                
+                const card = document.createElement('div');
+                card.className = 'v-card';
+                card.innerHTML = `
+                    <div class="v-thumb"><video src="${url}" controls style="width:100%; height:100%;"></video></div>
+                    <div class="v-meta">
+                        <div class="v-ava">${ava}</div>
+                        <div class="v-info"><h3>${file.name}</h3><p>${name} • только что</p></div>
+                    </div>
+                    <div class="like-row"><button class="btn-l" onclick="this.classList.toggle('active')">👍 Лайк</button></div>
+                `;
+                feed.prepend(card);
+                go('home');
+                alert("Видео опубликовано в рекомендациях!");
+            }
+        }
+
+        // Профиль
+        function editName() {
+            const n = prompt("Новое имя:");
+            if(n) {
+                document.getElementById('p-name').innerText = n;
+                document.getElementById('p-letter').innerText = n[0].toUpperCase();
+            }
+        }
+
+        function loadAva(e) {
+            const f = e.target.files[0];
+            if(f) {
+                const r = new FileReader();
+                r.onload = function(ex){ document.getElementById('p-ava-box').innerHTML = `<img src="${ex.target.result}">`; }
+                r.readAsDataURL(f);
+            }
+        }
+
+        // Поделиться
+        function shareSite() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url);
+            alert("Ссылка на твой RussianTUB скопирована! Отправь её друзьям.");
+        }
+    </script>
+</body>
+</html>
